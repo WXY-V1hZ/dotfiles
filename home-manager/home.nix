@@ -3,6 +3,8 @@
 let
   checkout = builtins.getEnv "DOTFILES_DIR";
   dotfiles = if checkout == "" then "${config.home.homeDirectory}/dotfiles" else checkout;
+  fontDirectory = "${dotfiles}/fonts";
+  hasFonts = builtins.pathExists fontDirectory;
   configFiles = [
     "fish/config.fish"
     "git/config"
@@ -37,6 +39,14 @@ in
   news.display = "silent";
 
   home.packages = [ pkgs.kanata ];
+
+  xdg.dataFile.fonts = lib.mkIf hasFonts {
+    source = config.lib.file.mkOutOfStoreSymlink fontDirectory;
+  };
+
+  home.activation.refreshFontCache = lib.mkIf hasFonts (lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run ${lib.getExe' pkgs.fontconfig "fc-cache"} -f ${lib.escapeShellArg "${config.xdg.dataHome}/fonts"}
+  '');
 
   xdg.configFile = lib.genAttrs configFiles (file: {
     source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/${file}";
