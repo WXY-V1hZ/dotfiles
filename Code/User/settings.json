@@ -11,9 +11,9 @@
   "editor.formatOnSave": true,
   "editor.minimap.enabled": false,
   "window.autoDetectColorScheme": true,
-  "workbench.preferredDarkColorTheme": "Catppuccin Mocha",
+  "workbench.preferredDarkColorTheme": "Catppuccin Latte",
   "workbench.preferredLightColorTheme": "Catppuccin Latte",
-  "workbench.iconTheme": "catppuccin-mocha",
+  "workbench.iconTheme": "catppuccin-latte",
   "workbench.browser.showInTitleBar": false,
   "window.commandCenter": false,
   "editor.fontSize": 16,
@@ -49,5 +49,17 @@
       },
     },
   ],
+  "explorer.sortOrder": "type",
   "explorer.confirmDragAndDrop": false,
+  "extensions.ignoreRecommendations": true,
+  "workbench.editorAssociations": {
+    "*.md": "vscode.markdown.editor",
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode",
+  },
+  "editor.unicodeHighlight.allowedLocales": {
+    "zh-hans": true,
+  },
+  "editor.fontLigatures": true,
 }

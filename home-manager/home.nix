@@ -20,6 +20,8 @@ in
     pkgs.kanata
   ];
 
+  home.file.".local/share/fonts/MapleMono-NF-CN".source = "${pkgs.maple-mono.NF-CN-unhinted}/share/fonts/truetype";
+
   xdg.configFile = lib.genAttrs (
     [
       "fish/config.fish"
