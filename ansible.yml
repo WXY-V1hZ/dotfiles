@@ -191,7 +191,7 @@
         method: system
         state: present
 
-    - name: Install WeChat and QQ from Flathub
+    - name: Install WeChat, QQ and Gear Lever from Flathub
       community.general.flatpak:
         name:
           - com.tencent.WeChat
@@ -261,3 +261,23 @@
             owner: root
             group: root
             mode: '0644'
+
+    - name: Activate Home Manager for the connection user
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/nix
+          - run
+          - --impure
+          - --no-write-lock-file
+          - ./home-manager
+        chdir: "{{ playbook_dir }}"
+      become: false
+      environment:
+        USER: "{{ connection_user.stdout }}"
+        DOTFILES_DIR: "{{ playbook_dir }}"
+        LC_ALL: C
+      register: home_manager_activation
+      changed_when: >-
+        'Creating new profile generation' in home_manager_activation.stdout
+        or 'Replaced existing application configuration: ' in home_manager_activation.stdout
+      when: connection_user.stdout != 'root'

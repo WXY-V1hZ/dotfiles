@@ -3,7 +3,7 @@
 ## 系统软件和用户环境
 
 - `ansible.yml` 管理 Fedora 的 RPM、软件源、系统级 Flatpak 和宿主机设置，包括 Nix daemon、登录 shell 和 Kanata 的设备权限。Flatpak 模块依赖的集合在 `requirements.yml` 中声明。
-- 常用软件优先用 DNF 安装，包括 Git、Fish、Starship、mise、VS Code 和 Ghostty。Home Manager 用于用户配置和服务。当前由 Nix 安装的应用和字体是 Kanata 和 Maple Mono NF CN。
+- 常用软件优先用 DNF 安装，包括 Git、Fish、Starship、mise、VS Code 和 Ghostty。Home Manager 管理用户配置和服务，并通过 Nix 安装 Kanata。
 - Kanata 的用户服务在 `home-manager/home.nix` 中定义。服务读取仓库中的 `kanata/kanata.kbd`，修改键位文件后运行 `rebuild` 会重新加载服务定义并触发重启。
 
 ## 可写应用配置

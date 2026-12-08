@@ -18,5 +18,8 @@ if status is-interactive
     /usr/bin/starship init fish | source
     alias ls 'eza -l --icons=always'
     alias ll 'eza -lah --icons=always'
-    alias rebuild 'home-manager switch --flake ~/dotfiles/home-manager#v1hz'
+    set -l dotfiles_dir (path dirname (path dirname (realpath -- (status filename))))
+    function rebuild --inherit-variable dotfiles_dir
+        DOTFILES_DIR="$dotfiles_dir" nix run --impure --no-write-lock-file "$dotfiles_dir/home-manager" $argv
+    end
 end

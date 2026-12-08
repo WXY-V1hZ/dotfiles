@@ -1,5 +1,5 @@
 {
-  description = "Home Manager configuration of v1hz";
+  description = "Home Manager configuration for the current user";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -17,11 +17,16 @@
         inherit system;
         config.allowUnfree = true;
       };
-    in
-    {
-      homeConfigurations."v1hz" = home-manager.lib.homeManagerConfiguration {
+      home = home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
         modules = [ ./home.nix ];
+      };
+    in
+    {
+      homeConfigurations.${home.config.home.username} = home;
+      apps.${system}.default = {
+        type = "app";
+        program = "${home.activationPackage}/activate";
       };
     };
 }
