@@ -19,6 +19,7 @@
   "editor.fontSize": 16,
   "files.exclude": {
     "**/.idea": true,
+    "**/node_modules": true,
   },
   "dbcode.connections": [
     {

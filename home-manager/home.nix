@@ -31,8 +31,6 @@ in
     }
   ];
 
-  xdg.enable = true;
-  fonts.fontconfig.enable = true;
   targets.genericLinux.enable = true;
 
   programs.home-manager.enable = true;

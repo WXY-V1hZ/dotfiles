@@ -1,5 +1,7 @@
-fish_add_path --path "$HOME/.nix-profile/bin"
-fish_add_path --path "$HOME/.local/bin"
+fish_add_path --path \
+    "$HOME/.nix-profile/bin" \
+    "$HOME/.local/bin" \
+    "$HOME/.local/share/mise/shims"
 
 # DeepSeek API for Claude Code
 set -gx ANTHROPIC_BASE_URL "https://api.deepseek.com/anthropic"
