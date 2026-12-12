@@ -5,6 +5,10 @@ let
   dotfiles = if checkout == "" then "${config.home.homeDirectory}/dotfiles" else checkout;
   fontDirectory = "${dotfiles}/fonts";
   hasFonts = builtins.pathExists fontDirectory;
+  pictureDirectory = "${dotfiles}/Pictures";
+  pictureFiles = lib.optionals (builtins.pathExists pictureDirectory) (
+    map (lib.removePrefix "${dotfiles}/") (lib.filesystem.listFilesRecursive pictureDirectory)
+  );
   configFiles = [
     "fish/config.fish"
     "git/config"
@@ -38,6 +42,10 @@ in
 
   home.packages = [ pkgs.kanata ];
 
+  home.file = lib.genAttrs pictureFiles (file: {
+    source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/${file}";
+  });
+
   xdg.dataFile.fonts = lib.mkIf hasFonts {
     source = config.lib.file.mkOutOfStoreSymlink fontDirectory;
   };
@@ -69,11 +77,12 @@ in
 
   # Home Manager's legacy linker leaves identical regular files in place.
   home.activation.replaceDotfiles = lib.hm.dag.entryBetween [ "linkGeneration" ] [ "writeBoundary" ] ''
-    for file in ${lib.escapeShellArgs (map (file: config.xdg.configFile.${file}.target) configFiles)}; do
+    for file in ${lib.escapeShellArgs ((map (file: config.xdg.configFile.${file}.target) configFiles) ++ pictureFiles)}; do
       target="$HOME/$file"
-      if [[ -f "$target" && ! -L "$target" ]]; then
-        run ln -Tsf -- "${config.home-files}/$file" "$target"
-        echo "Replaced existing application configuration: $target"
+      source="${config.home-files}/$file"
+      if [[ -f "$target" && ! -L "$target" && ! "$target" -ef "$source" ]] && cmp -s -- "$source" "$target"; then
+        run ln -Tsf -- "$source" "$target"
+        echo "Replaced existing file with a dotfiles link: $target"
       fi
     done
   '';
