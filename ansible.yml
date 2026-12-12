@@ -9,6 +9,11 @@
       - jdxcode/mise
       - atim/starship
 
+    vscode_extensions:
+      - catppuccin.catppuccin-vsc
+      - catppuccin.catppuccin-vsc-icons
+      - wayou.vscode-todo-highlight
+
     fedora_packages_present:
       # Command-line tools
       - fish
@@ -27,6 +32,11 @@
       # Development
       - code
       - ghostty
+      - uv
+
+      # File synchronization and remote desktop
+      - syncthing
+      - krfb
 
       # Containers
       - podman
@@ -40,6 +50,7 @@
 
       # Flatpak
       - flatpak
+      - flatseal
 
       # Input method
       - fcitx5
@@ -54,7 +65,6 @@
       - akonadi-import-wizard
       - akregator
       - grantlee-editor
-      - ibus
       - kaddressbook
       - kamoso
       - kcalc
@@ -184,6 +194,36 @@
         name: "{{ fedora_packages_present }}"
         state: present
 
+    - name: Install full FFmpeg from RPM Fusion, replacing conflicting Fedora packages
+      ansible.builtin.dnf5:
+        name: ffmpeg
+        state: present
+        allowerasing: true
+
+    - name: Check whether the variable Noto Sans CJK fonts are installed
+      ansible.builtin.command: rpm -q --quiet google-noto-sans-cjk-vf-fonts
+      register: noto_sans_cjk_vf_fonts
+      changed_when: false
+      failed_when: noto_sans_cjk_vf_fonts.rc not in [0, 1]
+      check_mode: false
+
+    - name: Replace the variable Noto Sans CJK fonts with the static fonts
+      ansible.builtin.command:
+        argv:
+          - dnf5
+          - --assumeyes
+          - swap
+          - --allowerasing
+          - google-noto-sans-cjk-vf-fonts
+          - google-noto-sans-cjk-fonts
+      when: noto_sans_cjk_vf_fonts.rc == 0
+
+    - name: Ensure the static Noto Sans CJK fonts are installed
+      ansible.builtin.dnf5:
+        name: google-noto-sans-cjk-fonts
+        state: present
+      when: noto_sans_cjk_vf_fonts.rc == 1
+
     - name: Add the system Flathub remote
       community.general.flatpak_remote:
         name: flathub
@@ -191,12 +231,14 @@
         method: system
         state: present
 
-    - name: Install WeChat, QQ and Gear Lever from Flathub
+    - name: Install system applications from Flathub
       community.general.flatpak:
         name:
           - com.tencent.WeChat
           - com.qq.QQ
           - it.mijorus.gearlever
+          - md.obsidian.Obsidian
+          - org.localsend.localsend_app
         remote: flathub
         method: system
         state: present
@@ -220,6 +262,24 @@
       check_mode: false
       changed_when: false
       register: connection_user
+
+    - name: Configure VS Code extensions for the connection user
+      become: false
+      when: connection_user.stdout != 'root'
+      block:
+        - name: List installed VS Code extensions
+          ansible.builtin.command: /usr/bin/code --list-extensions
+          register: installed_vscode_extensions
+          changed_when: false
+
+        - name: Install missing VS Code extensions
+          ansible.builtin.command:
+            argv:
+              - /usr/bin/code
+              - --install-extension
+              - "{{ item }}"
+          loop: "{{ vscode_extensions }}"
+          when: item not in (installed_vscode_extensions.stdout_lines | default([]) | map('lower'))
 
     - name: Set fish as the login shell
       ansible.builtin.user:
