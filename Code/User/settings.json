@@ -11,7 +11,7 @@
   "editor.formatOnSave": true,
   "editor.minimap.enabled": false,
   "window.autoDetectColorScheme": true,
-  "workbench.preferredDarkColorTheme": "Catppuccin Latte",
+  "workbench.preferredDarkColorTheme": "Catppuccin Mocha",
   "workbench.preferredLightColorTheme": "Catppuccin Latte",
   "workbench.iconTheme": "catppuccin-latte",
   "workbench.browser.showInTitleBar": false,
@@ -63,4 +63,5 @@
     "zh-hans": true,
   },
   "editor.fontLigatures": true,
+  "editor.mouseWheelZoom": true,
 }
