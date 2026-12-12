@@ -262,6 +262,18 @@
       check_mode: false
       changed_when: false
       register: connection_user
+      tags: [xdg]
+
+    - name: Migrate XDG user directories and KDE Places
+      ansible.builtin.script:
+        cmd: "scripts/migrate-xdg-user-dirs.py {{ '--check' if ansible_check_mode else '--apply' }}"
+        executable: /usr/bin/python3
+      become: false
+      when: connection_user.stdout != 'root'
+      check_mode: false
+      register: xdg_migration
+      changed_when: xdg_migration.stdout | trim != 'No changes needed.'
+      tags: [xdg]
 
     - name: Configure VS Code extensions for the connection user
       become: false
