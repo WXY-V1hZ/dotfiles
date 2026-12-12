@@ -5,7 +5,6 @@ fish_add_path --path \
 
 # DeepSeek API for Claude Code
 set -gx ANTHROPIC_BASE_URL "https://api.deepseek.com/anthropic"
-set -gx ANTHROPIC_AUTH_TOKEN "sk-95efa06fccee4bf48ce310528e3f6107"
 set -gx ANTHROPIC_MODEL "deepseek-flash[1m]"
 set -gx ANTHROPIC_DEFAULT_OPUS_MODEL "deepseek-flash[1m]"
 set -gx ANTHROPIC_DEFAULT_SONNET_MODEL "deepseek-flash[1m]"

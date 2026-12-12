@@ -9,6 +9,7 @@ let
   pictureFiles = lib.optionals (builtins.pathExists pictureDirectory) (
     map (lib.removePrefix "${dotfiles}/") (lib.filesystem.listFilesRecursive pictureDirectory)
   );
+  fishPrivateConfig = "${dotfiles}/fish/conf.d/private.fish";
   configFiles = [
     "fish/config.fish"
     "git/config"
@@ -57,7 +58,11 @@ in
   xdg.configFile = lib.genAttrs configFiles (file: {
     source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/${file}";
     force = true;
-  });
+  }) // {
+    "fish/conf.d/private.fish" = lib.mkIf (builtins.pathExists fishPrivateConfig) {
+      source = config.lib.file.mkOutOfStoreSymlink fishPrivateConfig;
+    };
+  };
 
   home.activation.checkDotfiles = lib.hm.dag.entryBefore [ "writeBoundary" ] ''
     for file in ${lib.escapeShellArgs configFiles}; do
