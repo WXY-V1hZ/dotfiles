@@ -1,3 +1,4 @@
 fonts/*
 !fonts/download fonts here
 /fish/conf.d/private.fish
+/espanso/match/private.yml

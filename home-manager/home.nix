@@ -11,6 +11,8 @@ let
   );
   fishPrivateConfig = "${dotfiles}/fish/conf.d/private.fish";
   configFiles = [
+    "espanso/config/default.yml"
+    "espanso/match/base.yml"
     "fish/config.fish"
     "git/config"
     "starship.toml"
